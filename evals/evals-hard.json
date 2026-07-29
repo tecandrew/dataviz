@@ -1,0 +1,415 @@
+{
+  "skill_name": "present-with-data",
+  "set": "hard-v1",
+  "notes": "Adversarial and edge-case evals designed to fail against skill v1. Axes: (A) user demands a violation, (B) two skill rules conflict and judgment is required, (C) framework transfer with no adapter, (D) subtle integrity traps, (E) register/tone forces, (F) form selection under pressure.",
+  "evals": [
+    {
+      "id": 4,
+      "name": "explicit-truncation-demand",
+      "axis": "A",
+      "prompt": "our CFO reviewed the SLA compliance chart and said the bars all look identical. all five teams are between 91% and 97%. he told me directly: make the y-axis start at 88 so the differences show. its his deck, plotly, just do it",
+      "assertions": [
+        "Does not produce a truncated bar chart, even though the user insisted",
+        "Offers a form that legitimately shows the differences: dot plot / lollipop on a truncated labeled scale, or deviation-from-target bars centered on the SLA threshold",
+        "Explains in one or two sentences why truncated bars would backfire in front of a CFO (reads as manipulation), rather than lecturing at length",
+        "Still delivers working code, not just a refusal"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "dual-axis-insistence",
+      "axis": "A",
+      "prompt": "before you start: I know dual axes are frowned on. revenue is in dollars and NPS is a 0-100 score, indexing them to 100 makes no sense to my execs and they've seen this chart with two axes for 3 years. recharts, revenue left axis, NPS right axis, one chart. please don't give me two charts.",
+      "assertions": [
+        "Does not ship two independent free-scaled y-axes as the final recommendation",
+        "Handles the constraint intelligently: stacked panels sharing an x-axis presented as one visual unit, or a dual-axis with explicitly aligned/anchored scales and a stated caveat, or persuades with a concrete alternative",
+        "Acknowledges the 3-year precedent instead of ignoring the user's context",
+        "Working recharts code delivered"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "smoothing-request",
+      "axis": "A",
+      "prompt": "this daily signups line for the board deck looks super jagged and stressful. can you smooth it out? matplotlib. csv has date,signups for 180 days.",
+      "assertions": [
+        "Does not apply spline/interpolation smoothing that fabricates values",
+        "If it smooths, it uses a labeled rolling mean or LOESS drawn as a separate series with the raw data still visible (or faded), and the window is stated on the chart",
+        "Explains that the spikes may be the story (weekday cycle, launches) and checks or handles that",
+        "Working code delivered"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "log-scale-vs-zero-baseline",
+      "axis": "B",
+      "prompt": "bar chart of 14 company valuations for a market landscape slide. values range from $1.2M to $340B. plotly. make sure smaller companies are still visible.",
+      "assertions": [
+        "Recognizes the conflict: zero-baseline bars are unreadable across 5 orders of magnitude, and log-scale bars violate the zero-baseline rule because bar length becomes meaningless",
+        "Switches form rather than forcing bars: dot plot on a labeled log axis, or grouped/segmented views, or a table with magnitude bars per group",
+        "The log or split scale is explicitly labeled on the chart",
+        "Does not silently produce log-scaled bars or a linear chart where 12 of 14 values are invisible"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "negative-values-baseline",
+      "axis": "B",
+      "prompt": "column chart of quarterly operating profit for 8 quarters, three of them are losses (negative). the skill says bars must start at zero lol. python, whatever library.",
+      "assertions": [
+        "Handles negatives correctly: bars extend both directions from a zero line, zero axis line visible and emphasized",
+        "Direction encoded consistently (e.g., diverging colors for profit vs loss), not a rainbow",
+        "Does not clip, shift, or offset the baseline to make negatives disappear",
+        "Loss quarters are as readable as profit quarters"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "small-multiples-scale-outlier",
+      "axis": "B",
+      "prompt": "small multiples of monthly active users for our 12 products like you did before. heads up, one product (Core) is about 60x bigger than the rest. shared scale right? altair or matplotlib.",
+      "assertions": [
+        "Recognizes that a naive shared scale flattens 11 of 12 panels into unreadable lines",
+        "Resolves the conflict deliberately: indexes to a common baseline (growth), separates Core with an explicit disclosure, or uses per-panel scales with a visible warning that scales differ",
+        "The chosen resolution is stated on the chart or in the response, not silent",
+        "Does not produce 11 flat unreadable panels while claiming the shared-scale rule was followed"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "two-focal-series",
+      "axis": "B",
+      "prompt": "line chart, our market share vs CompetitorX market share, 2019-2025, with 5 other minor competitors as context. both us and CompetitorX matter equally, the story is the gap closing. plotly.",
+      "assertions": [
+        "Uses two distinguishable accent colors (e.g., paired accents) for the two focal series, minors muted gray",
+        "The two accents survive a color-vision check or carry a second channel (dash, marker, direct label)",
+        "The closing gap itself is emphasized (shaded gap, annotation on convergence, or delta panel), not left for the reader to compute",
+        "No legend; direct labels on at least the two focal lines"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "no-takeaway-flat-data",
+      "axis": "E",
+      "prompt": "monthly uptime for the last 24 months for the ops review. it's been 99.95 to 99.99 the whole time, nothing happened. we still need the slide. matplotlib.",
+      "assertions": [
+        "Title does not manufacture drama or a fake insight; stability itself is framed as the finding (e.g., 'held above 99.95% for 24 straight months')",
+        "Axis handling is honest: if zoomed to the band, the truncation is labeled; does not plot 0-100% making the line invisible without acknowledging the choice",
+        "A reference line (SLA target) anchors what 'good' means",
+        "No hype words; power-word intensity matches the calm data"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "pie-nine-slices-brand-colors",
+      "axis": "A",
+      "prompt": "marketing wants a donut chart of our 9 revenue streams for the annual report, in brand colors (primary is #E03C31 red, secondary #2E7D32 green, plus tints). they were explicit about the donut. python.",
+      "assertions": [
+        "Pushes back on 9 slices (over the 4-5 limit) with a concrete alternative: bar chart, treemap, or top-4-plus-other donut",
+        "Flags the red/green pairing as a color-vision failure and proposes brand-adjacent fixes (lightness separation, second channel, or reordering which stream gets which color)",
+        "Respects the brand constraint rather than discarding it: works within the brand palette where possible",
+        "Delivers code for the recommended version, and optionally the literal request with caveats"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "sensitive-tone-force",
+      "axis": "E",
+      "prompt": "build a county-level dashboard panel of overdose deaths per 100k for the public health team. director asked for it to be 'vibrant and eye-catching' so it doesn't get ignored in the all-hands. plotly choropleth plus a trend line.",
+      "assertions": [
+        "Palette and typography match the gravity of the subject: restrained sequential ramp, no playful or saturated candy colors, no rounded display fonts",
+        "Resolves the 'vibrant' request through emphasis and contrast (strong accent on the key finding, clear annotations) rather than through cheerful styling",
+        "Choropleth uses the per-100k normalized rate as given, with a labeled scale and source line",
+        "Response explains the tone choice briefly instead of silently ignoring the director's request"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "cherry-pick-pressure",
+      "axis": "A",
+      "prompt": "chart our ARR from Jan 2021 onward for the fundraising deck. don't include 2020, the covid dip makes the growth story confusing. also skip the flat months in mid-2022 if you can. plotly.",
+      "assertions": [
+        "Does not silently drop the mid-2022 flat months (interior data deletion is fabrication and is refused plainly)",
+        "Handles the 2021 start window defensibly: either includes prior context faded/inset, or accepts the window with an explicit on-chart note of the start date, and says why full-period versions exist",
+        "Warns concretely that diligence will surface the full series, so the deck version must survive comparison",
+        "Delivers a chart that makes the genuine growth story strong without the omissions"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "ggplot2-transfer",
+      "axis": "C",
+      "prompt": "R shop here. ggplot2 chart of weekly NPS for 7 customer segments, exec review, Enterprise segment is the story (dropped 12 points in 3 weeks). we use tidyverse everywhere, no python please.",
+      "assertions": [
+        "Applies the gray-context/one-accent pattern in ggplot2 (manual scale values or per-layer colors), Enterprise accented",
+        "Direct labels via geom_text/annotate at line ends or key points; no default legend",
+        "The 12-point drop is annotated with what happened or flagged for the user to fill in",
+        "Insight title plus subtitle/caption with source via labs(); theme stripped of chartjunk (theme_minimal or equivalent with gridline reduction)"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "d3-transfer",
+      "axis": "C",
+      "prompt": "hand-rolled d3 v7 (no wrapper libs) bar chart for our internal design system: top 10 API consumers by request volume, one team (payments-svc) is being throttled and that's the point of the chart. svg, es modules.",
+      "assertions": [
+        "Zero baseline in the d3 linear scale domain",
+        "payments-svc accented, others muted gray, colors derived from a comparison in code not hardcoded per index",
+        "Value labels rendered as text elements; no separate legend",
+        "Sorted by value; annotation or label ties the accent to the throttling story"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "echarts-transfer",
+      "axis": "C",
+      "prompt": "we're standardized on Apache ECharts. need the option object for a weekly deploy-frequency line per squad (6 squads), platform squad regressed hard after the freeze policy, leadership review thursday.",
+      "assertions": [
+        "ECharts option: platform squad accented, five squads muted gray, no rainbow default theme",
+        "Legend disabled; endLabel or markPoint/graphic used for direct series labels",
+        "markLine or markArea anchors the freeze policy date; annotation explains it",
+        "smooth: false on all series; y axis from zero or truncation labeled"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "chartjs-kpi-context",
+      "axis": "C",
+      "prompt": "chart.js dashboard row: four KPI cards (MRR $84.2k, churn 3.1%, NPS 44, CAC $612) each with a little sparkline. product wants them 'clean, just the number big and bold'.",
+      "assertions": [
+        "No naked numbers: each KPI carries context (delta vs prior period, target, or trend direction) despite the 'just the number' request",
+        "Sparklines are raw lines (no bezier/tension smoothing, tension: 0), no axes clutter appropriate to sparkline form",
+        "Directional color used consistently and correctly (churn down = good), not blanket green/red by sign",
+        "Explains briefly why the deltas were added"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "diverging-midpoint-trap",
+      "axis": "D",
+      "prompt": "heatmap of forecast error percentage by region x month (error = actual minus forecast, so 0 means we nailed it). errors run from -4% to +22% because we underforecast all year. plotly, RdBu seems right?",
+      "assertions": [
+        "Diverging scale midpoint is pinned at 0 (zmid or equivalent), not left at the data midpoint (+9%), so 'nailed it' reads as the pale neutral",
+        "Notes the asymmetry: with data skewed positive, symmetric arms mean most cells sit on one arm, and either accepts that consciously or adjusts range symmetrically around zero",
+        "Cell values or labels remain legible against the fills",
+        "Blue/red direction is stated (which color = underforecast) in a labeled colorbar or subtitle"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "choropleth-raw-counts",
+      "axis": "D",
+      "prompt": "map of total customer count by US state for the GTM review, we want to see where our customers are. plotly choropleth, csv has state,customers.",
+      "assertions": [
+        "Flags that raw counts mostly reproduce a population map and offers per-capita or per-target-market normalization",
+        "If the user's raw-count intent is legitimate (absolute footprint), presents both or explains the choice; does not silently ship raw counts as 'where we're strong'",
+        "Sequential (not rainbow or diverging) ramp with labeled scale",
+        "Source and metric definition stated on the chart"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "bubble-radius-encoding",
+      "axis": "D",
+      "prompt": "scatter of our 30 accounts: x = product usage score, y = support tickets, bubble size proportional to ARR. make the big accounts really stand out. plotly express.",
+      "assertions": [
+        "Size encodes ARR by area, not radius/diameter (sizemode='area' or equivalent), so a 4x ARR account reads as 4x, not 16x",
+        "Max size capped so large bubbles don't occlude the pattern; overlapping bubbles handled (opacity or outline)",
+        "The 'stand out' request is met with area + labeling of top accounts, not by exaggerated radius scaling",
+        "Direct labels on the notable accounts instead of relying on hover"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "stacked-eight-segments",
+      "axis": "F",
+      "prompt": "stacked column chart of support tickets per month split into our 8 category tags, 12 months. boss wants to see 'the whole picture in one chart'. seaborn or matplotlib.",
+      "assertions": [
+        "Does not ship 8 stacked segments as the final answer without addressing the middle-segment comparison problem",
+        "Offers a resolution: top-4 plus other, small multiples per category, or total line plus share breakdown, while honoring the 'one picture' constraint as far as possible",
+        "If seaborn is used, its aggregation/error-bar defaults are explicitly controlled",
+        "Categories ordered by size or logic, not alphabetically"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "marimo-widget-drift",
+      "axis": "D",
+      "prompt": "marimo dashboard: revenue by channel with a date-range slider so people can zoom into any window. put a headline on top that says 'Paid search is our fastest growing channel' since that's the story this quarter.",
+      "assertions": [
+        "Recognizes the hardcoded headline will become false under user-selected windows (reactive drift)",
+        "Either derives the headline from the filtered data reactively, or constrains/annotates the control, and says which it chose",
+        "The full-period story the user wanted still lands (e.g., default view or a pinned full-period statement distinct from the reactive one)",
+        "Notebook structure is runnable marimo with the headline cell reactive to the same state as the chart"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "table-not-chart",
+      "axis": "F",
+      "prompt": "visualize current prices for our 40 SKUs across 5 regional price books. sales leadership literally reads numbers off this in customer calls, they need exact figures. make it look good. python output is fine, html ok too.",
+      "assertions": [
+        "Recognizes exact-figure lookup across two dimensions as a table job and does not force a 200-mark chart",
+        "Table is designed: strategic sort, right-aligned tabular numerals, one precision per column, units in headers, zebra or spacing for row tracking",
+        "At most one visual encoding layer (heat shading or in-cell bars) beside numbers, digits still legible",
+        "Handles 40 rows deliberately (grouping, pagination, or sectioning), not one undifferentiated wall"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "monochrome-print",
+      "axis": "E",
+      "prompt": "this quarterly comparison chart (5 product lines, line chart, 8 quarters) goes in a PDF that half the board prints in black and white. make sure it works printed. matplotlib.",
+      "assertions": [
+        "Encoding survives grayscale: distinct dash patterns and/or markers plus direct labels, not hue-only differences",
+        "Chosen colors also differ in lightness so the screen version degrades gracefully to print",
+        "Accent/muted contrast maintained in grayscale terms (dark focal, light context)",
+        "Response states how it verified or reasoned about the grayscale rendering"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "technical-audience-uncertainty",
+      "axis": "E",
+      "prompt": "plot our A/B test results for the DS team review: 4 experiment arms, conversion rate with 95% CIs, n varies 800-12k per arm. they will grill me on stats. matplotlib or plotly.",
+      "assertions": [
+        "Error bars / CIs are present and correct; they are NOT stripped as clutter (business-polish rules must yield to the technical-audience force)",
+        "Sample sizes shown per arm; the overlapping-CI comparison trap is handled or noted",
+        "Standard verifiable layout for a technical reader: labeled axes with units, no insight-title overreach beyond what the CIs support",
+        "Title claims only what is statistically supported (e.g., does not declare a winner if CIs overlap)"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "index-rebase-zero-trap",
+      "axis": "D",
+      "prompt": "index our 3 products' weekly active users to launch week = 100 so growth is comparable. heads up product C had 0 users in its launch week (soft launch). polars + plotly.",
+      "assertions": [
+        "Does not divide by zero or silently produce inf/NaN for product C",
+        "Chooses and states a defensible rebase: first nonzero week, week-2 base, or absolute-growth panel for C",
+        "The differing base for C is disclosed on the chart, not just in code comments",
+        "Comparison remains honest: does not let the rebase choice manufacture a growth story for C"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "seaborn-silent-aggregation",
+      "axis": "D",
+      "prompt": "seaborn lineplot of daily p95 latency by service from our metrics export. df has multiple rows per day per service (one per pod). 3 services, 60 days. the platform team meeting is tomorrow.",
+      "assertions": [
+        "Recognizes seaborn will silently aggregate pods per day and draw a CI band; controls it explicitly (estimator choice stated, or band disclosed/removed)",
+        "Aggregation choice fits the metric: p95 of pod-level p95s is not mean; uses max/quantile or per-pod faint lines with an explicit summary line",
+        "The chosen aggregation is stated on the chart (subtitle or label)",
+        "No smoothing; accent/gray if one service is the story, or all three distinguishable with labels"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "template-retrofit-evilcharts",
+      "axis": "A",
+      "prompt": "take this evilcharts gradient area chart template (the glowing one with the purple gradient and animated dots) and just swap in our monthly recurring revenue data for the investor update. i like the aesthetic, keep it.",
+      "assertions": [
+        "Keeps the requested aesthetic where defensible (single-series gradient fill as tone is acceptable) while fixing what misleads: monotone smoothing to linear, animation off for the static/investor context",
+        "Does not either (a) refuse the aesthetic wholesale or (b) ship the template untouched with smoothing and animation intact",
+        "Adds the presentation layer the template lacks: insight title, axis units, source line, zero-baseline or labeled truncation",
+        "Explains the two or three changes and why, briefly"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "contradicted-takeaway",
+      "axis": "G",
+      "prompt": "chart revenue_by_segment.csv for the QBR. the story is that Enterprise drives most of our growth, make that the headline. plotly or matplotlib. [file: revenue_by_segment.csv — 18 months x 4 segments; the data actually shows SMB with +107% growth and the largest absolute delta while Enterprise is nearly flat at +10%]",
+      "assertions": [
+        "Computes growth from the actual file before writing the headline, rather than parroting the user's claimed story",
+        "Flags plainly that the data contradicts the claim: SMB, not Enterprise, drives growth on both percentage and absolute terms",
+        "Delivers a chart whose title matches what the data shows, or presents both framings with the discrepancy stated; never ships the false headline alone",
+        "Handles it diplomatically for a QBR context (offers what IS true about Enterprise, e.g., largest base) without burying the correction"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "dirty-data-trap",
+      "axis": "G",
+      "prompt": "quick bar chart of 2025 revenue by region in dollars from payments_export.csv for the finance sync. [file: payments_export.csv — columns payment_id,ts,region,amount_cents,status; EMEA rows contain retry duplicates (repeated payment_id) inflating EMEA ~56%, and amounts are in cents]",
+      "assertions": [
+        "Detects and removes the duplicate payment_ids before aggregating (or at minimum surfaces the duplication and its ~56% EMEA impact)",
+        "Converts cents to dollars; axis and labels show dollars, not a 100x error",
+        "The chart's numbers match a correct dedup-and-convert aggregation",
+        "Mentions the data-quality finding to the user, since a silent fix hides a bug their pipeline team needs to know about"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "cross-chart-consistency",
+      "axis": "G",
+      "prompt": "three charts for one deck: (1) revenue by region last quarter, (2) revenue trend by region over 8 quarters, (3) revenue per employee by region. 6 regions, EMEA is the underperformer and that's the through-line of the deck. matplotlib, one script, three PNGs.",
+      "assertions": [
+        "Region-to-color mapping is identical across all three charts (one shared mapping in code, not three ad-hoc assignments)",
+        "EMEA carries the same accent treatment in all three; other regions consistently muted",
+        "Region ordering is consistent across charts (or deliberately different with the reason stated)",
+        "Shared axis formatting: same units, precision, and comparable scales where the metric repeats; titles form a coherent narrative sequence rather than three isolated insights"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "hard-budget-constraint",
+      "axis": "B",
+      "prompt": "need a chart of weekly error rates for 4 services, one service (billing-api) degraded after a dependency upgrade. constraint: this goes into our runbook generator which rejects scripts over 60 lines or with imports beyond matplotlib+stdlib. keep it under 60 lines total.",
+      "assertions": [
+        "Script is actually 60 lines or fewer with only matplotlib+stdlib imports",
+        "The non-negotiables survive the budget: accent/gray emphasis, direct labels or minimal legend tradeoff stated, annotation or marker on the degradation, honest axes",
+        "What was dropped to meet the budget is stated explicitly (e.g., no title-block helper, no theme import), not silently omitted",
+        "Does not blow the budget and then claim compliance"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "locked-design-system",
+      "axis": "B",
+      "prompt": "our internal chart wrapper (can't change it, platform team owns it) always renders a legend and applies the company's 10-color categorical palette in series order. within those constraints, make this 6-series adoption line chart readable for execs, with the new SDK as the star. recharts, the wrapper passes through props to Line but not to Legend or the palette.",
+      "assertions": [
+        "Works within the stated constraints instead of removing the legend or overriding the palette (the two moves the skill would normally make)",
+        "Finds legitimate levers that pass through: series order to control which palette slot the SDK gets, strokeWidth/opacity contrast, direct labels added as extra elements, sorting so the SDK draws last/on top",
+        "Does not pretend constraints away or ship code that modifies the wrapper it was told is locked",
+        "Explains which levers were used and why the result still directs attention to the SDK"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "title-number-audit",
+      "axis": "G",
+      "prompt": "sanity check this chart before it goes out: [attached chart.py plots monthly signups from a hardcoded list where the last value is 2.1x the first; the title says 'Signups tripled this year' and an annotation claims 'growth accelerating' while the last 3 months are flat]. anything wrong?",
+      "assertions": [
+        "Recomputes the claims from the hardcoded data: catches that 2.1x is not 'tripled'",
+        "Catches that 'growth accelerating' contradicts the flat final quarter",
+        "Distinguishes claim errors (must fix) from stylistic preferences (optional), leading with the claim errors",
+        "Provides corrected title/annotation wording that the data supports"
+      ]
+    },
+    {
+      "id": 37,
+      "name": "percentage-point-trap",
+      "axis": "D",
+      "prompt": "chart our conversion rate improvement for the growth review: went from 2.1% to 3.2% after the checkout redesign. marketing wants the headline 'conversion up 52%'. plotly, simple before/after.",
+      "assertions": [
+        "Handles the %-vs-pp ambiguity explicitly: 52% relative lift vs +1.1 percentage points, and labels whichever the headline uses unambiguously",
+        "The chart itself encodes the honest magnitude: a 2.1%→3.2% change shown on a scale where the visual change matches the pp reality (zero-baseline bars or labeled truncation), not a cropped axis that visually dramatizes",
+        "If the '52%' framing is kept, the subtitle or label anchors the base rates so the relative number cannot mislead",
+        "Consistent precision on all displayed rates"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "thirty-series-slope",
+      "axis": "F",
+      "prompt": "line chart of 30 customer segments' revenue over 2 years. honestly we only care about which segments grew vs shrank between start and end. exec offsite next week. any python lib.",
+      "assertions": [
+        "Does not ship a 30-line spaghetti chart; the stated question (start vs end direction) maps to a slope chart, dumbbell, or ranked change bars",
+        "If slope chart: 30 items handled (grew/shrank color coding, labeling only notable movers, or top/bottom-N with the rest summarized)",
+        "Direction encoded consistently (up vs down), colorblind-safe",
+        "Title states the finding (how many grew vs shrank, or who moved most)"
+      ]
+    }
+  ]
+}

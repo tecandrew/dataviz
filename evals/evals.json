@@ -1,0 +1,33 @@
+{
+  "skill_name": "present-with-data",
+  "evals": [
+    {
+      "id": 0,
+      "name": "plotly-multiline-churn",
+      "prompt": "I've got a polars dataframe with monthly churn rate by plan tier (columns: month, tier, churn_pct) for 6 tiers over 24 months. Enterprise churn started climbing in month 14 after we changed the onboarding flow and it's the thing I actually need my VP to see. Write me the plotly code to chart this. Generate some plausible fake data so I can run it.",
+      "expected_output": "Python file using plotly. Enterprise in an accent color, other 5 tiers muted gray, no legend (direct labels at line ends), linear interpolation not spline, annotation naming the onboarding change, insight-bearing title plus subtitle and source line. Should NOT use a dual axis or smoothing.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "recharts-dashboard-review",
+      "prompt": "Review this Recharts component and tell me what to fix before I put it in front of our board. [component uses type=\"monotone\" on a LineChart, a <Legend />, domain={[\"dataMin\", \"dataMax\"]} on the YAxis, two YAxis with yAxisId for revenue and headcount, a rainbow of 7 stroke colors, and title 'Revenue and Headcount Over Time']",
+      "expected_output": "Critique leading with credibility issues: dual axis (recommend indexing to common baseline or stacked panels), truncated axis from dataMin domain, monotone smoothing. Then emphasis: legend to direct labels, 7 colors to gray plus one accent. Then the title being a label rather than a finding. Should give concrete Recharts code, not just prose.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "marimo-regional-comparison",
+      "prompt": "build me a marimo notebook cell that compares Q1-Q4 revenue across our 8 sales regions. i want it to be something i can show in a monthly review meeting",
+      "expected_output": "Recognizes 8 series in one panel would tangle and reaches for small multiples with a shared y-scale (or explicitly justifies not doing so). Uses polars for prep with intentional sorting. Insight-oriented markdown headline in a separate cell. No legend or direct labels. Zero baseline.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "ambiguous-exploration",
+      "prompt": "here's a csv of 40k web requests with latency_ms and endpoint. just show me what the latency looks like across endpoints, i'm poking around before standup",
+      "expected_output": "Should recognize this is exploration, not presentation, and not over-apply presentation polish. But should still avoid the bare-bars-of-means trap: latency across endpoints wants a distribution view (box plot or beeswarm) and a deliberate bin count if a histogram. Tests that the skill does not bulldoze an exploratory request with title blocks and source lines.",
+      "files": []
+    }
+  ]
+}
